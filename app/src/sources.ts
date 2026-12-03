@@ -54,21 +54,25 @@ export async function build(pkg: string, sourceUrl: string | null, token: string
 export const permalink = (b: Build, path: string, from?: number, to?: number) =>
   `https://github.com/${b.link}/blob/${b.sha}/${path}` + (from ? `#L${from}` + (to && to !== from ? `-L${to}` : "") : "");
 
-// Source tree at the built commit. Text files only, each ≤ MAX_FILE. A failure is cached
-// too (same key, with `error`), so a too-large package isn't re-downloaded every turn.
+// Source tree at the built commit. Text files only, each ≤ MAX_FILE. Only the size-cap
+// failure is cached (same key, with `error`), so a too-large package isn't re-downloaded
+// every turn; network/HTTP errors throw uncached and retry next turn.
 export async function tree(bucket: R2Bucket, b: Build): Promise<Tree> {
   const t = await cached(bucket, `src/${b.staging}@${b.sha}.json`, async (): Promise<Tree> => {
+    const r = await fetch(`https://codeload.github.com/${b.staging}/tar.gz/${b.sha}`, { headers: UA });
+    if (!r.ok || !r.body) throw new Error(`source unavailable: tarball download failed (${r.status})`);
     try {
-      const r = await fetch(`https://codeload.github.com/${b.staging}/tar.gz/${b.sha}`, { headers: UA });
-      if (!r.ok || !r.body) throw new Error(`tarball download failed (${r.status})`);
       return untar(await capped(r.body.pipeThrough(new DecompressionStream("gzip")), MAX_TAR));
     } catch (e) {
-      return { files: {}, skipped: [], error: (e as Error).message };
+      if (e instanceof TooLarge) return { files: {}, skipped: [], error: e.message };
+      throw new Error(`source unavailable: ${(e as Error).message}`);
     }
   });
   if (t.error) throw new Error(`source unavailable: ${t.error}`);
   return t;
 }
+
+class TooLarge extends Error {}
 
 // Read a stream into memory, aborting past `max` bytes (zip bombs, huge data packages).
 async function capped(stream: ReadableStream<Uint8Array>, max: number) {
@@ -76,7 +80,7 @@ async function capped(stream: ReadableStream<Uint8Array>, max: number) {
   let n = 0;
   for await (const p of stream as unknown as AsyncIterable<Uint8Array>) {
     n += p.length;
-    if (n > max) throw new Error(`source larger than ${max / 2 ** 20} MB unpacked`);
+    if (n > max) throw new TooLarge(`source larger than ${max / 2 ** 20} MB unpacked`);
     parts.push(p);
   }
   const out = new Uint8Array(n);

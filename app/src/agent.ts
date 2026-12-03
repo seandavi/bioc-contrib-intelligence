@@ -51,7 +51,7 @@ export async function chat(env: AgentEnv, user: User, data: Data, n: number, thr
     return { b: bb, t: await (t ??= tree(env.DATA, bb)) };
   };
   const bld = await getBuild().catch(() => null);
-  const files = bld ? await getTree().then(({ t }) => overview(t), (e) => `(source unavailable: ${e.message})`) : "(no build)";
+  const files = bld ? await getTree().then(({ t }) => overview(t), (e) => `(${e.message})`) : "(no build)";
 
   // Tool timing for the turn record.
   const toolLog: Array<{ name: string; ms: number; ok: boolean; bytes: number; input: string }> = [];
