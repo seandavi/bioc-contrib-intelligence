@@ -66,6 +66,10 @@ export function App() {
           <a href="#/guide" aria-current={nav === "guide" ? "page" : undefined}>Guide</a>
         </nav>
         <div className="right">
+          {/* ponytail: the issue form applies the review-app label; ?labels= only works for repo triagers */}
+          <a className="btn primary" target="_blank" rel="noopener noreferrer"
+            href={`https://github.com/seandavi/bioc-contrib-intelligence/issues/new?template=review-app.yml&where=${encodeURIComponent(location.hash || "#/")}`}>
+            Feedback / report an issue ↗</a>
           <span title={data.generated_at}>Data as of {short(data.generated_at)}, {data.generated_at.slice(11, 16)} UTC · {ago(data.generated_at)} · refreshes every 5 min</span>
           <span className="who"><img className="avatar" alt="" src={`https://github.com/${me.login}.png?size=48`} />{me.login}
             {me.admin && <span className="tag tag-admin">Admin</span>}</span>
