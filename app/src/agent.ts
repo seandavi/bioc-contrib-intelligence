@@ -233,7 +233,13 @@ Rules:
   The vignette's default examples must use the Bioconductor classes and show the package working in a
   Bioconductor workflow; other ecosystems can be shown as secondary. Check this in the code (search for
   Seurat/AnnData calls, input checks, return values), classify each exported function as transform/annotate vs
-  analysis result, and state exactly what must change.`;
+  analysis result, and state exactly what must change.
+- Parallel code: follow https://contributions.bioconductor.org/r-code.html#parallel-recommendations. Recommend
+  futurize as the default, then mirai or furrr (or another modern framework). BiocParallel is no longer
+  maintained: don't recommend it, and don't ask for bplapply or a BPPARAM argument. Packages that already use it
+  may get a Suggested: item to move off it, not a Required: one. Required: parallel code must work on Linux,
+  macOS and Windows (no fork-only mclapply without a fallback, no OS-specific branches), and parallel functions
+  must use one or two cores by default with the user in control of the number of workers.`;
 
 function renderContext(a: { n: number; data: Data; info: Info; submitter: string; reviewers: string[]; user: User;
   thread: Entry[]; b: Build | null; files: string }) {

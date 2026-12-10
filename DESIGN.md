@@ -25,7 +25,7 @@ doesn't measure.
 |---|---|---|
 | **static-check** | deterministic | `BiocCheckGitClone()` + `BiocCheck(new-package=TRUE)` + `R CMD check` output, parsed to `{errors[], warnings[], notes[], build_status}`. Reuse SPB reports where they exist. |
 | **stats** | deterministic | LOC, # functions, # exported objects, # man pages w/ runnable examples, # unit tests, dependency count, vignette count/eval-ratio, package size. |
-| **classes-and-methods** | deterministic → LLM | Extract: S4 classes / generics / methods **introduced** vs core-infra classes **used** (`SummarizedExperiment`, `GRanges`, `Biostrings`, `BiocParallel`, `BiocFileCache`, `Experiment/AnnotationHub`). LLM judges: does it reinvent infra it should reuse? |
+| **classes-and-methods** | deterministic → LLM | Extract: S4 classes / generics / methods **introduced** vs core-infra classes **used** (`SummarizedExperiment`, `GRanges`, `Biostrings`, `BiocFileCache`, `Experiment/AnnotationHub`). LLM judges: does it reinvent infra it should reuse? |
 | **social-coding** | deterministic | Signals from the submitter's GitHub repo: commit history/cadence, README, CI, tests, license, issue responsiveness, contributor count. Cheap via `gh api`. |
 | **precedent** (retrieval) | deterministic | Top-k past reviews of packages with overlapping biocViews/deps/description + their outcomes; existing packages with overlapping functionality (redundancy check). |
 | **synthesis** | LLM | Consumes all of the above; emits the reviewer-checklist-structured advisory draft, each item pass/concern/blocker + cited rationale. Deterministic findings are authoritative — the LLM may not soften a BiocCheck ERROR. |

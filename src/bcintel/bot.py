@@ -19,7 +19,7 @@ from .state import State
 JUDGMENT_SYSTEM = (
     "You are assisting a Bioconductor package reviewer. Bioconductor expects packages "
     "to reuse core infrastructure classes (SummarizedExperiment, GRanges, Biostrings, "
-    "SingleCellExperiment, BiocParallel, BiocFileCache, ExperimentHub/AnnotationHub) "
+    "SingleCellExperiment, BiocFileCache, ExperimentHub/AnnotationHub) "
     "rather than reinvent them, to not duplicate existing packages, and to have clean "
     "S4 API design. You are given a package's DESCRIPTION and metadata but NOT its "
     "source code. Produce a SHORT markdown assessment for the human reviewer with "
