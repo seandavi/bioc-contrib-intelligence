@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Preview } from "./CoReview";
 import { Detail } from "./Detail";
-import { Guide, Landing } from "./Guide";
+import { About, Footer, Guide, Landing, REPO } from "./Guide";
 import { ago, api, type Data, type Me, short } from "./lib";
 import { Overview } from "./Overview";
 import { Queue } from "./Queue";
@@ -36,7 +36,7 @@ export function App() {
     return () => clearInterval(t);
   }, []);
 
-  if (s.status === 401) return <Landing />;
+  if (s.status === 401) return <Landing route={route} />;
   if (s.error) return <Center><div className="banner err">Couldn’t load data: {s.error}</div></Center>;
   if (!s.me) return <Center><p className="muted">Loading…</p></Center>;
   const { me, data } = s;
@@ -48,6 +48,7 @@ export function App() {
   const m = route.match(/^\/(i|r|preview)\/([^/]+)/);
   if (m?.[1] === "preview") return <main><Preview n={Number(m[2])} me={me} /></main>;
   if (route === "/guide") { page = <Guide />; nav = "guide"; }
+  else if (route === "/about") { page = <About />; nav = "about"; }
   else if (route === "/usage" && me.admin) { page = <Usage />; nav = "usage"; }
   else if (m?.[1] === "i") page = <Detail n={Number(m[2])} data={data} me={me} />;
   else if (m?.[1] === "r" && me.admin) { page = <Queue data={data} me={me} login={decodeURIComponent(m[2])} />; nav = ""; }
@@ -64,6 +65,8 @@ export function App() {
           <a href={me.admin ? "#/queue" : "#/"} aria-current={nav === "queue" ? "page" : undefined}>My queue</a>
           {me.admin && <a href="#/usage" aria-current={nav === "usage" ? "page" : undefined}>Co-review usage</a>}
           <a href="#/guide" aria-current={nav === "guide" ? "page" : undefined}>Guide</a>
+          <a href="#/about" aria-current={nav === "about" ? "page" : undefined}>About</a>
+          <a href={REPO}>GitHub</a>
         </nav>
         <div className="right">
           {/* ponytail: the issue form applies the review-app label; ?labels= only works for repo triagers */}
@@ -81,6 +84,7 @@ export function App() {
           <span>{new Date(me.deadline).toUTCString().slice(0, 16)} · <span className="mono"><b>{left} d</b></span> away</span></div>
       )}
       <main>{page}</main>
+      <Footer />
     </>
   );
 }

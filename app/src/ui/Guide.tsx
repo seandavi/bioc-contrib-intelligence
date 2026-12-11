@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import about from "./about.md?raw";
 import guide from "./guide.md?raw";
 import { ago, api, short, type TrendPoint } from "./lib";
 import { Md } from "./parts";
@@ -18,21 +19,43 @@ const FEATURES: Array<[string, string, string]> = [
 
 // The guide, for signed-in users (#/guide) and inside the public landing page.
 export const Guide = () => <section className="card guide"><div className="body"><Md text={guide} prose /></div></section>;
+export const About = () => <section className="card guide"><div className="body"><Md text={about} prose /></div></section>;
+
+export const REPO = "https://github.com/seandavi/bioc-contrib-intelligence";
+
+export const Footer = () => (
+  <footer className="foot">
+    <span>© 2026 <a href="https://github.com/seandavi">Sean Davis</a> · <a href={`${REPO}/blob/main/LICENSE`}>MIT license</a> · Funded by the Bioconductor U24</span>
+    <nav aria-label="Footer">
+      <a href="#/about">About</a>
+      <a href="#/guide">Guide</a>
+      <a href={REPO}>Source on GitHub</a>
+      <a href={`${REPO}/issues`}>Feedback</a>
+      <a href="mailto:seandavi@gmail.com">Contact</a>
+    </nav>
+  </footer>
+);
 
 // Signed out: what the app is, tracker-wide numbers, the guide. Sign-in is needed for everything else.
-export function Landing() {
+// #/about and #/guide work signed out too.
+export function Landing({ route }: { route: string }) {
   const [s, setS] = useState<Summary | null>(null);
   useEffect(() => { api<Summary>("/api/public/summary").then(setS, () => {}); }, []);
   const left = s && Math.ceil((new Date(s.deadline).getTime() - Date.now()) / 864e5);
   return (
     <>
       <header className="bar">
-        <div className="brand"><span className="logo" aria-hidden="true">BR</span><span>Bioconductor Reviews</span></div>
+        <a className="brand" href="#/"><span className="logo" aria-hidden="true">BR</span><span>Bioconductor Reviews</span></a>
+        <nav aria-label="Main">
+          <a href="#/about" aria-current={route === "/about" ? "page" : undefined}>About</a>
+          <a href={REPO}>GitHub</a>
+        </nav>
         <div className="right">
           {s && <span title={s.generated_at}>Data as of {short(s.generated_at)}, {s.generated_at.slice(11, 16)} UTC · {ago(s.generated_at)}</span>}
           <a className="btn primary" href="/auth/login">Sign in with GitHub</a>
         </div>
       </header>
+      {route === "/about" || route === "/guide" ? <main>{route === "/about" ? <About /> : <Guide />}</main> : <>
       <section className="hero">
         <div className="hero-in">
           <p className="eyebrow">Bioconductor/BiocContributions</p>
@@ -69,6 +92,8 @@ export function Landing() {
         <div id="guide" />
         <Guide />
       </main>
+      </>}
+      <Footer />
     </>
   );
 }
