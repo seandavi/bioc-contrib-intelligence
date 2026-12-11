@@ -25,7 +25,7 @@ export const REPO = "https://github.com/seandavi/bioc-contrib-intelligence";
 
 export const Footer = () => (
   <footer className="foot">
-    <span>© 2026 <a href="https://github.com/seandavi">Sean Davis</a> · <a href={`${REPO}/blob/main/LICENSE`}>MIT license</a> · Funded by the Bioconductor U24</span>
+    <span>© 2026 <a href="https://github.com/seandavi">Sean Davis</a> · <a href={`${REPO}/blob/main/LICENSE`}>MIT license</a> · Funded by NCI U24CA289073 (ITCR Bioconductor)</span>
     <nav aria-label="Footer">
       <a href="#/about">About</a>
       <a href="#/guide">Guide</a>

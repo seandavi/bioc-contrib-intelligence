@@ -38,7 +38,7 @@ Campus), with feedback from Bioconductor reviewers and the core team. Contact:
 
 ### Funding
 
-Supported by the Bioconductor U24 grant.
+Funded by NCI U24CA289073 (ITCR Bioconductor).
 
 ### Citing
 
