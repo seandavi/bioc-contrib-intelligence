@@ -66,7 +66,7 @@ export function App() {
           {me.admin && <a href="#/usage" aria-current={nav === "usage" ? "page" : undefined}>Co-review usage</a>}
           <a href="#/guide" aria-current={nav === "guide" ? "page" : undefined}>Guide</a>
           <a href="#/about" aria-current={nav === "about" ? "page" : undefined}>About</a>
-          <a href={REPO}>GitHub</a>
+          <a href={REPO}>★ Star on GitHub</a>
         </nav>
         <div className="right">
           {/* ponytail: the issue form applies the review-app label; ?labels= only works for repo triagers */}

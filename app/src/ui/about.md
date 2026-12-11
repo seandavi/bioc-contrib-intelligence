@@ -19,7 +19,8 @@ The code, data pipeline and research behind the app are on GitHub at
 [seandavi/bioc-contrib-intelligence](https://github.com/seandavi/bioc-contrib-intelligence),
 under the [MIT license](https://github.com/seandavi/bioc-contrib-intelligence/blob/main/LICENSE).
 Tracker-wide counts are public at
-[`/api/public/summary`](/api/public/summary).
+[`/api/public/summary`](/api/public/summary). If the app is useful to you,
+[star the repository](https://github.com/seandavi/bioc-contrib-intelligence): it helps others find it.
 
 ### Contributing and feedback
 

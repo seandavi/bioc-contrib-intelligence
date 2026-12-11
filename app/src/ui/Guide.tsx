@@ -29,7 +29,7 @@ export const Footer = () => (
     <nav aria-label="Footer">
       <a href="#/about">About</a>
       <a href="#/guide">Guide</a>
-      <a href={REPO}>Source on GitHub</a>
+      <a href={REPO}>★ Star on GitHub</a>
       <a href={`${REPO}/issues/new?template=review-app.yml`}>Feedback</a>
       <a href="mailto:seandavi@gmail.com">Contact</a>
     </nav>
@@ -48,7 +48,7 @@ export function Landing({ route }: { route: string }) {
         <a className="brand" href="#/"><span className="logo" aria-hidden="true">BR</span><span>Bioconductor Reviews</span></a>
         <nav aria-label="Main">
           <a href="#/about" aria-current={route === "/about" ? "page" : undefined}>About</a>
-          <a href={REPO}>GitHub</a>
+          <a href={REPO}>★ Star on GitHub</a>
         </nav>
         <div className="right">
           {s && <span title={s.generated_at}>Data as of {short(s.generated_at)}, {s.generated_at.slice(11, 16)} UTC · {ago(s.generated_at)}</span>}
@@ -65,6 +65,7 @@ export function Landing({ route }: { route: string }) {
           <div className="cta">
             <a className="btn primary" href="/auth/login">Sign in with GitHub</a>
             <a className="btn ghost" href="#guide" onClick={(e) => { e.preventDefault(); document.getElementById("guide")?.scrollIntoView({ behavior: "smooth" }); }}>How it works ↓</a>
+            <a className="btn ghost" href={REPO}>★ Star on GitHub</a>
           </div>
           <p className="small hint">Open to reviewers with an assignment on BiocContributions and to the core team. The numbers on this page are public.</p>
         </div>
