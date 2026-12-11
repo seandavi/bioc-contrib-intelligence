@@ -11,8 +11,28 @@ bun install
 bun test                 # auth + shared-rule tests
 bun run check            # tsc
 bun run dev              # build UI, wrangler dev (reads the real bucket)
-bun run deploy
+bun run deploy           # by hand; CI normally does this
 ```
+
+**Deploys.** `.github/workflows/deploy-app.yml` deploys on every push to `main` that touches
+`app/`, and from the Actions tab (*Run workflow*) for redeploys. It runs in the GitHub
+environment `production` (deployments from `main` only), which holds:
+
+| Name | Kind | Value |
+|---|---|---|
+| `CLOUDFLARE_API_TOKEN` | secret | GSM `cdsci-bioc-reviews-cloudflare-deploy-token` (cdsci-infra) |
+| `CLOUDFLARE_ACCOUNT_ID` | variable | `55bf7202fe14474e57a300f56a652f64` |
+
+The token is a Cloudflare **Account** API token with Account › Workers Scripts: Edit,
+Account › Account Settings: Read, and Zone › Workers Routes: Edit on `bioconductor.org`
+(for the `reviewer.bioconductor.org` custom domain). To rotate it, add a new GSM version, then:
+
+```bash
+gcloud secrets versions access latest --project cdsci-infra --secret cdsci-bioc-reviews-cloudflare-deploy-token \
+  | gh secret set CLOUDFLARE_API_TOKEN --env production
+```
+
+Worker secrets (`bun run secrets`) are stored in Cloudflare and survive deploys.
 
 Local dev signs you in from `.dev.vars` (gitignored), over plain http only:
 
