@@ -11,8 +11,16 @@ bun install
 bun test                 # auth + shared-rule tests
 bun run check            # tsc
 bun run dev              # build UI, wrangler dev (reads the real bucket)
-bun run deploy
+bun run deploy           # by hand; normally Workers Builds does it
 ```
+
+**Deploys.** The Worker is connected to this repo with Cloudflare Workers Builds
+(dashboard: Workers & Pages › bioc-reviews › Settings › Builds). Every push to `main` that
+touches `app/` runs `bun test && bun run check && bun run build` in `app/`, then
+`npx wrangler deploy`; a failing test stops the deploy. Cloudflare owns the deploy token.
+To redeploy without a commit, POST to the Deploy Hook URL (Settings › Builds › Deploy
+Hooks). Build logs: the Worker's Deployments tab › View build history. Worker secrets
+(`bun run secrets`) live in Cloudflare and survive deploys.
 
 Local dev signs you in from `.dev.vars` (gitignored), over plain http only:
 
