@@ -23,7 +23,7 @@ Tracker-wide counts are public at
 
 ### Contributing and feedback
 
-- Bugs, ideas and questions: [open an issue](https://github.com/seandavi/bioc-contrib-intelligence/issues).
+- Bugs, ideas and questions: [open an issue](https://github.com/seandavi/bioc-contrib-intelligence/issues/new?template=review-app.yml).
 - Code and co-reviewer skills: see
   [CONTRIBUTING.md](https://github.com/seandavi/bioc-contrib-intelligence/blob/main/CONTRIBUTING.md).
 - Security problems: report them privately, as described in

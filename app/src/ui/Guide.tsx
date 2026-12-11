@@ -30,7 +30,7 @@ export const Footer = () => (
       <a href="#/about">About</a>
       <a href="#/guide">Guide</a>
       <a href={REPO}>Source on GitHub</a>
-      <a href={`${REPO}/issues`}>Feedback</a>
+      <a href={`${REPO}/issues/new?template=review-app.yml`}>Feedback</a>
       <a href="mailto:seandavi@gmail.com">Contact</a>
     </nav>
   </footer>
