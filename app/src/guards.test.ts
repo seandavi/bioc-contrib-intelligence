@@ -64,3 +64,9 @@ test("staleDraftsOut drops draft text from earlier turns' draft tools only", () 
   expect(out[1].parts[0].input?.text).not.toContain("old review");
   expect(out[3].parts[0].input?.text).toBe("new review");
 });
+
+test("reviewerEdits skips the quadratic diff for very long drafts", () => {
+  const big = "x\n".repeat(5000);
+  expect(reviewerEdits(big, big + "y")).toBe("");
+  expect(draftContext(big + "y", undefined, big)).not.toContain("reviewer's edits");
+});

@@ -63,8 +63,8 @@ export function draftContext(draft?: string, turnDraft?: string, agentDraft?: st
 export function staleDraftsOut(messages: UIMessage[]): UIMessage[] {
   let last = messages.length - 1;
   while (last >= 0 && messages[last].role !== "user") last--;
-  const gone = "[NOT SHOWN: the app hides the text of earlier draft edits. This call succeeded and wrote real " +
-    "review text at the time; the current draft in the system prompt shows what is in the draft now.]";
+  const gone = "[Text not shown: the app hides the draft text of earlier turns' draft edits. The tool result " +
+    "says whether this call applied; the current draft in the system prompt shows what is in the draft now.]";
   return messages.map((m, i) => i >= last || m.role !== "assistant" ? m : { ...m, parts: m.parts.map((p) => {
     if (p.type === "tool-write_draft" && "input" in p) return { ...p, input: { text: gone } };
     if (p.type === "tool-edit_draft" && "input" in p) {
@@ -77,6 +77,8 @@ export function staleDraftsOut(messages: UIMessage[]): UIMessage[] {
 
 // Changed lines with one line of context, capped: enough to show what the reviewer did.
 export function reviewerEdits(before: string, after: string, max = 150): string {
+  // lineDiff is O(lines²) in time and memory: skip the diff for very long drafts (the current draft is still shown).
+  if ((before.split("\n").length + 1) * (after.split("\n").length + 1) > 400_000) return "";
   const d = lineDiff(before, after);
   const changed = (i: number) => d[i] !== undefined && d[i].op !== " ";
   const keep = d.map((_, i) => changed(i) || changed(i - 1) || changed(i + 1));
