@@ -8,6 +8,8 @@ const Chat = z.object({
   messages: z.array(z.object({ id: z.string(), role: z.enum(["user", "assistant", "system"]), parts: z.array(z.any()) })
     .passthrough()).min(1).max(200),
   draft: z.string().max(200_000).optional(),
+  turn_draft: z.string().max(200_000).optional(),
+  agent_draft: z.string().max(200_000).optional(),
   skill: z.string().max(64).optional(),
   model: z.string().max(64).optional(),
 });

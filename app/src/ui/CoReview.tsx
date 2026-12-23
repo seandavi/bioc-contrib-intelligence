@@ -18,6 +18,7 @@ export const AI_FOOTER = (login: string) =>
   `\n\n---\n_Drafted with AI assistance in Bioconductor Reviews and edited by @${login}._`;
 export const draftKey = (login: string, n: number) => `cr:draft:${login}:${n}`;
 const chatKey = (login: string, n: number) => `cr:chat:${login}:${n}`;
+const agentKey = (login: string, n: number) => `cr:agent:${login}:${n}`; // draft as the co-reviewer last left it
 
 export const track = (type: string, data: Record<string, unknown> = {}) =>
   fetch("/api/events", { method: "POST", headers: { "Content-Type": "application/json" },
@@ -44,7 +45,14 @@ export function CoReview({ n, me, close }: { n: number; me: Me; close: () => voi
   const [input, setInput] = useState("");
   const [copied, setCopied] = useState(false);
   const draftRef = useRef(draft);
+  // Baselines fixed when the reviewer sends a message (and on Retry): the draft then, and the draft as the
+  // co-reviewer had last left it. Agent edits during the turn move agentDraft, not these.
+  const turnDraft = useRef<string | null>(null);
+  const turnAgent = useRef<string | null>(null);
   const hist = useRef<{ past: string[]; future: string[]; lastAgent: string | null }>({ past: [], future: [], lastAgent: null });
+  // The draft right after the co-reviewer's last edit, kept across reloads, so the next turn can be told
+  // what the reviewer changed since (otherwise it reads its own old tool calls as the current text).
+  const agentDraft = useRef<string | null>(load<string | null>(agentKey(me.login, n), null));
   const editor = useRef<HTMLTextAreaElement>(null);
   const opts = useRef({ skill, model });
   opts.current = { skill, model };
@@ -54,6 +62,7 @@ export function CoReview({ n, me, close }: { n: number; me: Me; close: () => voi
   const agentEdit = (next: string, kind: string, count: number, callId: string) => {
     const before = draftRef.current;
     hist.current = { past: [...hist.current.past.slice(-49), before], future: [], lastAgent: next };
+    agentDraft.current = next; save(agentKey(me.login, n), next);
     setDraft(next);
     bump((x) => x + 1);
     setChanges((c) => ({ ...c, [callId]: { before, after: next } }));
@@ -72,7 +81,11 @@ export function CoReview({ n, me, close }: { n: number; me: Me; close: () => voi
 
   const transport = useMemo(() => new DefaultChatTransport<Msg>({
     api: `/api/issues/${n}/chat`,
-    body: () => ({ draft: draftRef.current, skill: opts.current.skill || undefined, model: opts.current.model || undefined }),
+    body: () => ({ draft: draftRef.current, skill: opts.current.skill || undefined, model: opts.current.model || undefined,
+      // The draft as it was when the reviewer sent the message, once it differs (the co-reviewer edited it).
+      turn_draft: turnDraft.current !== null && turnDraft.current !== draftRef.current ? turnDraft.current : undefined,
+      agent_draft: turnAgent.current !== null && turnAgent.current !== (turnDraft.current ?? draftRef.current)
+        ? turnAgent.current : undefined }),
   }), [n]);
 
   const chat = useChat<Msg>({
@@ -102,7 +115,10 @@ export function CoReview({ n, me, close }: { n: number; me: Me; close: () => voi
 
   const busy = chatStatus === "submitted" || chatStatus === "streaming";
   useEffect(() => { if (busy) setStatus("The co-reviewer is replying…"); }, [busy]);
-  const send = (text: string) => { if (text.trim() && !busy) { sendMessage({ text }); setInput(""); } };
+  const markTurn = () => { turnDraft.current = draftRef.current; turnAgent.current = agentDraft.current; };
+  const send = (text: string) => {
+    if (text.trim() && !busy) { markTurn(); sendMessage({ text }); setInput(""); }
+  };
   const runSkill = (s: Skill) => { opts.current.skill = s.id; setSkill(s.id); track("skill_start", { issue: n, skill: s.id }); send(`Run the ${s.label} skill.`); };
 
   const undo = () => {
@@ -186,7 +202,7 @@ export function CoReview({ n, me, close }: { n: number; me: Me; close: () => voi
         {messages.map((m) => <Message key={m.id} m={m} n={n} admin={me.admin} changes={changes} showChanges={showChanges} />)}
         {chatStatus === "submitted" && <p className="note">Thinking…</p>}
         {error && <div className="banner err small">The co-reviewer hit an error: {friendly(error.message)}{" "}
-          <button type="button" className="linkbtn small" onClick={() => regenerate()}>Retry</button></div>}
+          <button type="button" className="linkbtn small" onClick={() => { markTurn(); regenerate(); }}>Retry</button></div>}
       </div>
 
       <form className="cr-input" onSubmit={(e) => { e.preventDefault(); send(input); }}>
