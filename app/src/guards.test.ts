@@ -35,7 +35,8 @@ test("draftContext separates the reviewer's draft from the co-reviewer's own edi
   const both = draftContext("full review", "my points");
   expect(both.indexOf("my points")).toBeLessThan(both.indexOf("full review"));
   expect(both).toContain("after your own edits in this turn");
-  expect(draftContext("full review", "")).toMatch(/sent this message\nThis is the reviewer's text.\n\(empty\)/);
+  expect(draftContext("full review", "")).toContain("The draft was empty when the reviewer sent this message");
+  expect(draftContext("full review", "")).not.toContain("reviewer's text");
 });
 
 test("parseChat accepts turn_draft", () => {

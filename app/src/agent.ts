@@ -50,6 +50,10 @@ export function draftContext(draft?: string, turnDraft?: string, agentDraft?: st
       "kept. Your write_draft/edit_draft calls from earlier turns are shown without their text (the app hides it " +
       "because the reviewer may have edited the draft since); this is the only copy. Copy edit_draft old_text " +
       "from it.\n" + fence(draft);
+  if (!turnDraft.trim())
+    return head + "# Current draft, written by you in this turn\nThe draft was empty when the reviewer sent this " +
+      "message. Everything below is what you wrote in this turn with write_draft/edit_draft; none of it came from " +
+      "the reviewer or from an earlier draft. Copy edit_draft old_text from it.\n" + fence(draft);
   return head + "# Draft when the reviewer sent this message\nThis is the reviewer's text.\n" + fence(turnDraft) +
     "\n\n# Current draft, after your own edits in this turn\nThe differences from the draft above are your own " +
     "write_draft/edit_draft changes in this turn, not the reviewer's. When you report what you changed, compare " +
