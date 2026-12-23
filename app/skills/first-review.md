@@ -107,10 +107,10 @@ Distilled from 2,433 past reviews on both trackers (experiments/reviews/out/chec
 - Make the vignette build under R CMD build in the standard build system, without --no-build-vignettes (1%)
 
 **performance**
-- Use BiocParallel (e.g. bplapply) for all parallelisation instead of parallel, mclapply, makeCluster, foreach/doParallel/doSNOW, Rmpi or custom backends, or justify why not (5%)
+- Make parallel code work on all major platforms (Linux, macOS and Windows), e.g. no fork-only mclapply or OS-specific branches; for new parallel code recommend futurize by default, then mirai or furrr, rather than hand-rolled parallel/mclapply/makeCluster/foreach/doParallel/doSNOW/Rmpi backends. BiocParallel is no longer maintained, so don't recommend it for new code (Bioconductor parallel recommendations: https://contributions.bioconductor.org/r-code.html#parallel-recommendations) (5%)
 - Vectorise for-loops and nested sapply/lapply iterations (element-wise assignment, matrix index assignment, rnorm/rnbinom draws, column normalisation, string operations, pairwise comparisons) following the Bioconductor efficient-code guidelines (3%)
 - Replace apply() over matrix rows or columns with optimised functions: rowSums/colSums/rowMeans/colMeans, or matrixStats equivalents (rowMins, rowMaxs, colMedians, rowVars, colSds, colWeightedMeans) (2%)
-- Expose a `bpparam` argument on every parallelised function, defaulting to `BiocParallel::bpparam()` or `SerialParam()` (not NULL) (1%)
+- Use one or two cores by default in parallelised functions and let the user control parallelism (e.g. through the future plan or a workers argument); don't call detectCores() to pick a default (1%)
 - Pre-allocate result vectors, lists and matrices instead of growing them by copy-and-append (c(), rbind/cbind in loops, repeated merge) (2%)
 
 **fit overlap**

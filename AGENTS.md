@@ -24,6 +24,10 @@ against them. Rationale: docs/adr/0001-co-review-holds-bioconductor-standards.md
     stored back in the input object.
   - The vignette's default examples use the Bioconductor classes and show the package in a Bioconductor
     workflow; other ecosystems can be secondary.
+- **Parallel code** follows https://contributions.bioconductor.org/r-code.html#parallel-recommendations.
+  Recommend futurize by default, then mirai or furrr. BiocParallel is no longer maintained, so drafts must not
+  recommend it (no "use bplapply" or "add a BPPARAM argument"). Parallel code must work on Linux, macOS and
+  Windows, and use one or two cores by default.
 - **Comparison with existing packages** belongs in the submitter's vignette (introduction, comparison,
   justification). The first review requires it if missing and reacts to it; it doesn't write its own
   comparison. Asking for it at submission time is a BiocContributions process change (#20).
