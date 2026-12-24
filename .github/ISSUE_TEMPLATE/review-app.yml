@@ -1,0 +1,17 @@
+name: Reviewer app feedback
+description: Something on reviewer.bioconductor.org is wrong, confusing or missing
+labels: [review-app]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, or what would help?
+      description: For a wrong status, check or wait time, include the BiocContributions issue number.
+    validations:
+      required: true
+  - type: input
+    id: where
+    attributes:
+      label: Page
+      description: Filled in from the page you were on.
+      placeholder: "e.g. #/i/140"

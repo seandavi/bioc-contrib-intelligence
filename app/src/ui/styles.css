@@ -88,8 +88,6 @@ td.num, th.num { text-align: right; font-family: var(--font-mono); }
 .tag-them { background: #fff; color: var(--text-2); border-color: var(--input-border); }
 .tag-risk { background: #fff; color: var(--risk); border-color: var(--risk); }
 .tag-unassigned, .tag-admin { background: var(--admin-tint); color: var(--admin-text); border-color: var(--admin-border); }
-.ax { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: var(--radius-chip);
-      border: 1px dashed var(--check-none-bd); color: var(--muted-2); font: 600 11px var(--font-mono); }
 
 /* Buttons and inputs */
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 34px; padding: 0 14px;
@@ -208,7 +206,7 @@ main:has(.cr-layout) { max-width: none; }
 .cr .linkbtn:hover { color: var(--accent-hover); }
 .cr .linkbtn:disabled { color: var(--muted-2); opacity: .6; cursor: default; text-decoration: none; }
 /* Code references: links to exact lines read as code. */
-.md a[href*="/blob/"] { font-family: var(--font-mono); font-size: 12px; background: var(--surface-subtle);
+.md a[href*="/blob/"]:not(.guide *) { font-family: var(--font-mono); font-size: 12px; background: var(--surface-subtle);
   border: 1px solid var(--divider); border-radius: 4px; padding: 0 4px; }
 /* Narrow screens: the sidebar wraps below the page (design rule: no fixed sidebars). */
 @media (max-width: 1100px) {
@@ -249,3 +247,10 @@ main:has(.cr-layout) { max-width: none; }
 .guide .md h3 { margin: 18px 0 6px; font-size: 15px; }
 .guide .md p, .guide .md li { margin: 6px 0; }
 .bar .btn.primary { min-height: 30px; }
+
+/* Footer */
+.foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 20px; max-width: var(--content-max);
+        margin: 0 auto; padding: 16px var(--page-pad) 28px; border-top: 1px solid var(--border); font-size: 12px; color: var(--muted); }
+.foot nav { display: flex; flex-wrap: wrap; gap: 4px 16px; }
+main:has(.cr-layout) + .foot { max-width: none; }
+a.brand:hover { text-decoration: none; }

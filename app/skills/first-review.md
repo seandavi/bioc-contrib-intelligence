@@ -14,6 +14,8 @@ Check data containers explicitly (see the rules): what classes the exported func
 Read the vignette's introduction: it must state the package's purpose and compare it with existing Bioconductor (and CRAN) packages for the same task, justifying why this package is needed. Don't write your own comparison of packages in the review; react to the submitter's. If the introduction, comparison or justification is missing or thin, ask for it as **Required:**; if it's there, say whether the claimed differences hold up from what you read.
 Read the whole thread for submitter comments that no reviewer has answered yet: justifications of check findings, questions, design notes. Address each one in the review, saying whether the justification is accepted under the guidelines and why, with a link to the comment.
 
+If the draft already has text when you start, those are the reviewer's own points: work each one into the matching section as a checkbox, keeping its meaning and whether it is required. If the source shows one is already met, you may leave it out, but say so in chat with the evidence.
+
 Write the review into the draft (write_draft) in the shape Bioconductor reviewers use (from 1,408 past first reviews):
 - a short greeting and thanks ("Thank you for submitting your package to Bioconductor!"),
 - a summary of 4–6 sentences, in the reviewer's voice, of what the package does and how it is built: the main exported functions and the workflow they form, the data classes going in and out, notable internals (compiled code, external tools, bundled data) and the main dependencies. It shows the submitter what the reviewer understood; keep it factual and from what you read,
@@ -107,10 +109,10 @@ Distilled from 2,433 past reviews on both trackers (experiments/reviews/out/chec
 - Make the vignette build under R CMD build in the standard build system, without --no-build-vignettes (1%)
 
 **performance**
-- Use BiocParallel (e.g. bplapply) for all parallelisation instead of parallel, mclapply, makeCluster, foreach/doParallel/doSNOW, Rmpi or custom backends, or justify why not (5%)
+- Make parallel code work on all major platforms (Linux, macOS and Windows), e.g. no fork-only mclapply or OS-specific branches; for new parallel code recommend futurize by default, then mirai or furrr, rather than hand-rolled parallel/mclapply/makeCluster/foreach/doParallel/doSNOW/Rmpi backends. BiocParallel is no longer maintained, so don't recommend it for new code (Bioconductor parallel recommendations: https://contributions.bioconductor.org/r-code.html#parallel-recommendations) (5%)
 - Vectorise for-loops and nested sapply/lapply iterations (element-wise assignment, matrix index assignment, rnorm/rnbinom draws, column normalisation, string operations, pairwise comparisons) following the Bioconductor efficient-code guidelines (3%)
 - Replace apply() over matrix rows or columns with optimised functions: rowSums/colSums/rowMeans/colMeans, or matrixStats equivalents (rowMins, rowMaxs, colMedians, rowVars, colSds, colWeightedMeans) (2%)
-- Expose a `bpparam` argument on every parallelised function, defaulting to `BiocParallel::bpparam()` or `SerialParam()` (not NULL) (1%)
+- Use one or two cores by default in parallelised functions and let the user control parallelism (e.g. through the future plan or a workers argument); don't call detectCores() to pick a default (1%)
 - Pre-allocate result vectors, lists and matrices instead of growing them by copy-and-append (c(), rbind/cbind in loops, repeated merge) (2%)
 
 **fit overlap**
