@@ -15,8 +15,15 @@ dev = [
     "ruff>=0.6",
     "pytest>=8",
     "pandas>=2.3.3",
-    "jupyter>=1.1.1",
+    # What `quarto render report.qmd` needs; the full `jupyter` metapackage pulls in a web server.
+    "ipykernel>=7",
+    "nbclient>=0.10",
+    "pyyaml>=6",
 ]
+
+# No tornado release for 3.10 has all the security fixes, so dev tools need 3.11+. The package itself does not.
+[tool.uv.dependency-groups]
+dev = { requires-python = ">=3.11" }
 
 [build-system]
 requires = ["hatchling"]
