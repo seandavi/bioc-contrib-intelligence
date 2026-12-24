@@ -324,7 +324,7 @@ def test_dashboard_trend_replays_queue_rule(tmp_path):
     assert got == [(2, 2, 1, 1, 0), (9, 2, 1, 1, 1), (16, 1, 0, 1, 8)]
 
 
-def test_issues_view_skips_a_torn_line(tmp_path):
+def test_issues_view_skips_a_torn_line_with_a_warning(tmp_path, capsys):
     repo = "Bioconductor/BiocContributions"
 
     def row(number):
@@ -345,3 +345,4 @@ def test_issues_view_skips_a_torn_line(tmp_path):
 
     con = db.connect(str(tmp_path))
     assert con.sql("SELECT number FROM issues ORDER BY number").fetchall() == [(1,), (3,)]
+    assert "skipped 1 unreadable line(s)" in capsys.readouterr().err

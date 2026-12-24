@@ -5,6 +5,8 @@ comments and events are both derived from the per-issue timeline stream.
 """
 from __future__ import annotations
 
+import sys
+
 import duckdb
 
 # {base} is the data directory (default "data"); glob picks up both repo subdirs.
@@ -12,6 +14,7 @@ import duckdb
 VIEWS = r"""
 -- A write cut short (disk full) leaves a partial line. Skip it rather than fail
 -- every build; ignore_errors returns it as an all-NULL row, hence the WHERE.
+-- connect() warns about the lines skipped here.
 CREATE OR REPLACE VIEW issues_raw AS
   SELECT * FROM read_json_auto('{base}/*/issues.jsonl',
                                union_by_name=true, ignore_errors=true)
@@ -248,4 +251,19 @@ def connect(base: str = "data") -> duckdb.DuckDBPyConnection:
     """A DuckDB connection with the issues/comments/events views registered."""
     con = duckdb.connect()
     con.execute(VIEWS.format(base=base))  # runs all CREATE VIEW statements
+    _warn_unreadable_issues(con, base)
     return con
+
+
+def _warn_unreadable_issues(con: duckdb.DuckDBPyConnection, base: str) -> None:
+    """Say on stderr how many issues.jsonl lines issues_raw skipped, so damage gets noticed."""
+    row = con.execute(
+        "SELECT count(*) FROM read_json_auto(?, union_by_name=true, ignore_errors=true)"
+        " WHERE number IS NULL",
+        [f"{base}/*/issues.jsonl"],
+    ).fetchone()
+    if row and row[0]:
+        print(
+            f"WARNING: skipped {row[0]} unreadable line(s) in {base}/*/issues.jsonl",
+            file=sys.stderr,
+        )
