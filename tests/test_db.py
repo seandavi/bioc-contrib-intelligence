@@ -322,3 +322,26 @@ def test_dashboard_trend_replays_queue_rule(tmp_path):
            for r in rows]
     # Jan 2: just assigned; Jan 9: pushed Jan 8 after the review; Jan 16: #2 closed
     assert got == [(2, 2, 1, 1, 0), (9, 2, 1, 1, 1), (16, 1, 0, 1, 8)]
+
+
+def test_issues_view_skips_a_torn_line(tmp_path):
+    repo = "Bioconductor/BiocContributions"
+
+    def row(number):
+        return json.dumps({
+            "_repo": repo, "number": number, "title": "pkg", "state": "open",
+            "state_reason": None, "user": {"login": "alice"}, "labels": [{"name": "pre-review"}],
+            "assignees": [{"login": "lshep"}], "comments": 0, "body": "b", "closed_at": None,
+            "created_at": "2026-01-01T00:00:00Z", "updated_at": "2026-01-02T00:00:00Z"})
+
+    d = tmp_path / "bioccontributions"
+    _write(d / "timeline.jsonl", [
+        {"_repo": repo, "_issue": 1, "id": 1, "event": "assigned", "actor": {"login": "lshep"},
+         "assignee": {"login": "lshep"}, "label": {"name": "x"}, "user": {"login": "lshep"},
+         "author_association": "MEMBER", "body": "",
+         "created_at": "2026-01-02T00:00:00Z", "updated_at": "2026-01-02T00:00:00Z"}])
+    # Line 2 is a partial record with the next run's record glued onto it.
+    (d / "issues.jsonl").write_text(row(1) + "\n" + row(2)[:60] + row(2) + "\n" + row(3) + "\n")
+
+    con = db.connect(str(tmp_path))
+    assert con.sql("SELECT number FROM issues ORDER BY number").fetchall() == [(1,), (3,)]

@@ -10,8 +10,12 @@ import duckdb
 # {base} is the data directory (default "data"); glob picks up both repo subdirs.
 # Raw string so regex backrefs (\1) and classes (\s, \.) reach DuckDB intact.
 VIEWS = r"""
+-- A write cut short (disk full) leaves a partial line. Skip it rather than fail
+-- every build; ignore_errors returns it as an all-NULL row, hence the WHERE.
 CREATE OR REPLACE VIEW issues_raw AS
-  SELECT * FROM read_json_auto('{base}/*/issues.jsonl', union_by_name=true);
+  SELECT * FROM read_json_auto('{base}/*/issues.jsonl',
+                               union_by_name=true, ignore_errors=true)
+  WHERE number IS NOT NULL;
 CREATE OR REPLACE VIEW timeline_raw AS
   SELECT * FROM read_json_auto('{base}/*/timeline.jsonl',
                                union_by_name=true, ignore_errors=true);

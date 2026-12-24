@@ -52,3 +52,18 @@ def test_writer_is_single_and_line_framed(tmp_path):
     asyncio.run(drive())
     lines = p.read_text().splitlines()
     assert [json.loads(x)["_issue"] for x in lines] == [0, 1, 2]
+
+
+def test_writer_starts_a_new_line_after_a_torn_write(tmp_path):
+    p = tmp_path / "timeline.jsonl"
+    p.write_text('{"_issue": 1}\n{"_issue": 2, "bo')   # write cut short, no newline
+
+    async def drive():
+        q: asyncio.Queue = asyncio.Queue()
+        w = asyncio.create_task(_writer(q, p))
+        await q.put({"_issue": 3})
+        await q.put(None)
+        await w
+
+    asyncio.run(drive())
+    assert done_issues(p) == {1: "", 3: ""}
