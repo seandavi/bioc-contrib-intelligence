@@ -24,6 +24,7 @@ import subprocess
 import time
 from datetime import datetime, timedelta
 from pathlib import Path
+from typing import TextIO
 
 import httpx
 from tenacity import retry, retry_if_exception_type, stop_after_attempt, wait_exponential
@@ -149,9 +150,26 @@ async def _produce(client, repo, num, fetched_at, queue, sem):
         await queue.put({**it, "_repo": repo, "_issue": num, "_fetched_at": fetched_at})
 
 
+def _open_append(path: Path) -> TextIO:
+    """Open a JSONL file for appending, starting on a fresh line.
+
+    A write cut short (disk full, killed process) leaves a partial last line; the
+    next record would be glued onto it and lost with it.
+    """
+    torn = False
+    if path.exists() and path.stat().st_size:
+        with path.open("rb") as f:
+            f.seek(-1, os.SEEK_END)
+            torn = f.read(1) != b"\n"
+    f = path.open("a")
+    if torn:
+        f.write("\n")
+    return f
+
+
 async def _writer(queue: asyncio.Queue, path: Path) -> None:
     """The sole writer. Drains the queue until it receives the None sentinel."""
-    with path.open("a") as f:
+    with _open_append(path) as f:
         while (it := await queue.get()) is not None:
             f.write(json.dumps(it) + "\n")
 
@@ -173,7 +191,7 @@ async def _run(repos: list[str], data_dir: Path, limit: int | None, concurrency:
             ip = d / "issues.jsonl"
             since = since_cursor(ip)
             issues = await _fetch_issues(client, repo, since)
-            with ip.open("a") as f:
+            with _open_append(ip) as f:
                 f.write("".join(json.dumps({**i, "_repo": repo}) + "\n" for i in issues))
             print(f"  issues: {len(issues)} updated since {since or 'the beginning'}")
 
