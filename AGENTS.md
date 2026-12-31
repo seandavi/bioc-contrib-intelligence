@@ -2,6 +2,11 @@
 
 Instructions for coding agents working in this repo. Human contributors: see CONTRIBUTING.md.
 
+## Checks
+
+`just install` once, then `just check`: what CI runs for the pipeline (`src/bcintel/`: ruff, pytest)
+and the app (`app/`: bun test, tsc, vite build). See `.github/workflows/test.yml`.
+
 ## Co-review agent: review standards
 
 The co-review agent (`app/src/agent.ts` RULES, `app/skills/*.md`) drafts reviews that the Bioconductor
